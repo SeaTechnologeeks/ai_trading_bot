@@ -19,8 +19,9 @@ htmlcov/
 .env.*
 !.env.example
 
-# Generated logs and validation output
+# Logs and generated validation output
 *.log
+logs/
 setup_logs/
 test_logs/
 test_logs_null/
