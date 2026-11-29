@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+env/
+
+# Test and tooling caches
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Generated logs and validation output
+*.log
+setup_logs/
+test_logs/
+test_logs_null/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

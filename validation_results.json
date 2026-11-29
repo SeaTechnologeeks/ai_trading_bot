@@ -1,0 +1,97 @@
+{
+  "timestamp": "2026-10-11 19:33:10",
+  "files_checked": 3,
+  "dataset_rows": 70080,
+  "hashes": {
+    "src/profiling/incremental_detect_zones.py": "4d94e461a003ce53abaddf16136b9cf459da24d50e0079de62626ea70692cedc",
+    "src/trading_bot/strategy/zone_detection.py": "9640cff65872bfaafcbecb4af342be2be4b51a9682df1989d4abb898de952779",
+    "src/trading_bot/strategy/market_structure.py": "6e153c9942d5b2faf7fcda06eb16cdc07e5afa237de41982a789018acbf5ce65"
+  },
+  "trading_enabled": "NOT FOUND",
+  "imports_successful": true,
+  "differential_tests_passed": false,
+  "correctness_gate_passed": false,
+  "sequential_results": [
+    {
+      "prefix_len": 100,
+      "zones": 0,
+      "indices_examined": 0,
+      "full_recompute_fallbacks": 0,
+      "update_timing_ms": 0.0,
+      "elapsed_time_s": 0.0008211135864257812
+    },
+    {
+      "prefix_len": 500,
+      "zones": 0,
+      "indices_examined": 0,
+      "full_recompute_fallbacks": 0,
+      "update_timing_ms": 0.0,
+      "elapsed_time_s": 0.0022063255310058594
+    },
+    {
+      "prefix_len": 1000,
+      "zones": 0,
+      "indices_examined": 0,
+      "full_recompute_fallbacks": 0,
+      "update_timing_ms": 0.0,
+      "elapsed_time_s": 0.00400233268737793
+    },
+    {
+      "prefix_len": 2000,
+      "zones": 0,
+      "indices_examined": 0,
+      "full_recompute_fallbacks": 0,
+      "update_timing_ms": 0.0,
+      "elapsed_time_s": 0.008962392807006836
+    },
+    {
+      "prefix_len": 5000,
+      "zones": 0,
+      "indices_examined": 0,
+      "full_recompute_fallbacks": 0,
+      "update_timing_ms": 0.0,
+      "elapsed_time_s": 0.023102521896362305
+    },
+    {
+      "prefix_len": 10000,
+      "zones": 0,
+      "indices_examined": 0,
+      "full_recompute_fallbacks": 0,
+      "update_timing_ms": 0.0,
+      "elapsed_time_s": 0.03920555114746094
+    }
+  ],
+  "instrumentation_tests": [
+    {
+      "prefix_len": 100,
+      "indices_examined_change": 0,
+      "fallbacks_change": 0,
+      "timing_change_ms": 0.0
+    },
+    {
+      "prefix_len": 500,
+      "indices_examined_change": 0,
+      "fallbacks_change": 0,
+      "timing_change_ms": 0.0
+    },
+    {
+      "prefix_len": 1000,
+      "indices_examined_change": 0,
+      "fallbacks_change": 0,
+      "timing_change_ms": 0.0
+    },
+    {
+      "prefix_len": 2000,
+      "indices_examined_change": 0,
+      "fallbacks_change": 0,
+      "timing_change_ms": 0.0
+    },
+    {
+      "prefix_len": 5000,
+      "indices_examined_change": 0,
+      "fallbacks_change": 0,
+      "timing_change_ms": 0.0
+    }
+  ],
+  "benchmark": null
+}

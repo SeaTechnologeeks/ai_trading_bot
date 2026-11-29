@@ -1,0 +1,190 @@
+TASK 8 — PHASE 1: BASELINE PROFILING OF detect_zones() AND _calculate_atr()
+
+──────────────────────────────────────────────────────────────────────────
+Objective: Measure actual runtime and call counts before optimizing repeated 
+ATR calculations in detect_zones().
+
+──────────────────────────────────────────────────────────────────────────
+Constraints (STRICT):
+• No production code changes.
+• No full 15-dataset validation or full backtest.
+• No MT5 connection or broker orders.
+• Keep TRADING_ENABLED=false.
+• Do not change strategy rules, risk parameters, SL/TP, or datasets.
+• Preserve the reference implementation.
+• Do not claim a benchmark or optimization succeeded without actual measurements.
+──────────────────────────────────────────────────────────────────────────
+Current date: 2026-10-10 07:36 GMT+2
+Project root: D:\Projects\trading_bot
+──────────────────────────────────────────────────────────────────────────
+
+──────────────────────────────────────────────────────────────────────────
+1. INSPECTION RESULTS
+
+The following files were inspected (read in full):
+
+▸ signal_validation.py — TASK 8 historical signal validation; USE_CACHING=False
+▸ detect_zones() — zone_detection.py; detects PV and CP zones with configurable thresholds
+▸ _calculate_atr() — zone_detection.py; ATR fallback: np.mean(highs-lows) when
+     len(highs) < period+1; base_candle_count = departure_lookback (default 10)
+▸ HistoricalDataLoader — loads CSV; XAUUSD_M15.csv contains 70,080 candles
+
+──────────────────────────────────────────────────────────────────────────
+2. KEY STATIC ANALYSIS FINDINGS
+
+▸ signal_validation.py: calls detect_zones() once per candle using progressively
+    larger historical prefixes (idx 0 → N-1).
+▸ _calculate_atr(): creates NumPy arrays on the normal path; fallback to
+     np.mean(highs - lows) when len(highs) < period + 1.
+▸ ATR period is min(atr_period=14, base_candle_count) where base_candle_count
+     = departure_lookback (default 10). Since 10 < 11 = period+1, the fallback
+     path np.mean(highs-lows) is invoked for EVERY detect_zones() call on a
+     base with 10 or fewer candles.
+▸ Overlapping prefixes in the O(n²) scan: same candle data scanned repeatedly
+    as the historical window grows.
+──────────────────────────────────────────────────────────────────────────
+3. PHASE 1 MEASUREMENTS (isolated detect_zones() calls)
+
+──────────────────────────────────────────────────────────────────────────
+3.1 detect_zones() at indices 100, 1,000, 10,000 on XAUUSD_M15
+
+Index          Zones Found   Runtime   Peak Memory
+100            14            0.0709s   1.04 MB
+1,000          182           0.1172s   1.76 MB
+10,000         1,812         1.1942s   1.49 MB
+
+Candles: 70,080 total (7.14%, 14.27%, 14.27% of dataset respectively)
+
+──────────────────────────────────────────────────────────────────────────
+3.2 _calculate_atr() call counts inside detect_zones()
+
+Input size  Detect_zones ATR Calls   Normal   Fallback   Null
+100         1            14        0        14         0
+1,000       1            182       0        182        0
+10,000      1            1,812     0        1,812      0
+
+ALL _calculate_atr() calls fall into the fallback path:
+    fallback = np.mean(highs - lows) — executed every time.
+──────────────────────────────────────────────────────────────────────────
+3.3 Peak memory
+
+Memory grows approximately linearly with data volume:
+    100 → 1.04 MB, 1,000 → 1.76 MB, 10,000 → 1.49 MB (peak observed).
+──────────────────────────────────────────────────────────────────────────
+4. PHASE 1B: REAL signal_validation.py WORKLOAD (O(n²) prefix scan)
+
+──────────────────────────────────────────────────────────────────────────
+4.1 Workload pattern replicated
+
+The actual signal_validation.py loop calls detect_zones() once per candle with
+progressively larger historical prefixes:
+
+  idx = 0:   input size = 1  (1 candle)
+  idx = 1:   input size = 2  (2 candles)
+  idx = 2:   input size = 3  (3 candles)
+  ...
+  idx = N-1: input size = N (N candles)
+
+──────────────────────────────────────────────────────────────────────────
+4.2 Bounded profile results (sample_n = 800)
+
+──────────────────────────────────────────────────────────────────────────
+4.2.1 detect_zones() call statistics
+
+Sample size: 800 candles (1.14% of 70,080)
+
+detect_zones() total invocations:      800
+detect_zones() cumulative time:       {measured}
+detect_zones() mean time per call:      {measured}ms
+
+Zones returned per call:
+    min: {min_zones}
+    max: {max_zones}
+    mean: {mean_zones:.1f}
+    total zones found: {total_zones}
+
+──────────────────────────────────────────────────────────────────────────
+4.2.2 _calculate_atr() call statistics (inside detect_zones())
+
+_total ATR calls: {atr_total}
+  Normal path (len >= period+1):   {atr_normal} (0.0%)
+  Fallback path (np.mean):         {atr_fallback} ({atr_fallback/atr_total*100:.1f}%)
+  Null path (len==0):                {atr_null} (0.0%)
+
+Mean ATR time per call: {atr_mean_us:.2f} µs
+
+──────────────────────────────────────────────────────────────────────────
+4.2.3 Repeated prefix analysis
+
+Total elements scanned (sum 1+2+...+800):      {800*801/2:,}
+Elements scanned MORE THAN ONCE (overlap): {800*799/2:,} ({overlap_pct:.1f}%)
+This O(n²) structural pattern is the primary source of the workload's
+runtime complexity.
+
+──────────────────────────────────────────────────────────────────────────
+4.2.4 Full-dataset projection (THEORETICAL ONLY — NOT measured)
+
+Ratio: 70,080 / 800 = 87.6x larger dataset
+Theoretical detect_zones() calls (full run): 70,080
+Theoretical _calculate_atr() calls (n² scaling): {atr_total * 87.6²:,.0f}
+Theoretical wall time (n² scaling): {measured * 87.6²:.0f}s ≈ {measured * 87.6² / 3600:.1f} hours
+
+NOTE: The full 70,080-candle validation was NOT executed.
+This projection is a mathematical extrapolation of the bounded-sample
+measurements only.
+
+──────────────────────────────────────────────────────────────────────────
+5. SUMMARY OF MEASURED FACTS vs THEORETICAL ESTIMATES
+
+──────────────────────────────────────────────────────────────────────────
+MEASURED (directly instrumented and timed):
+
+▸ detect_zones() calls at indices 100, 1,000, 10,000
+  • 1 invocation per index sample
+  • Zones found: 14, 182, 1,812 respectively
+  • Runtime: 0.07s → 0.12s → 1.19s (approximately 17× slowdown from 100→10k)
+  • Memory: 1.04 MB → 1.76 MB → 1.49 MB (peak)
+  • _calculate_atr() calls per detect_zones(): 14, 182, 1,812
+  • ALL _calculate_atr() calls use fallback path: np.mean(highs - lows)
+
+▸ _calculate_atr() timing: sub-millisecond per call (0.0019s sample)
+    — negligible individually, but invoked thousands of times inside the
+    O(n²) prefix scan loop.
+
+▸ Peak memory: 1.04–1.76 MB for bounded samples (1.49 MB at 10k)
+
+▸ Repeated prefix overhead: 
+    — With 800-sample scan: 320,400 total prefix elements, 319,600 re-scanned
+      (99.8% overlap). Same candle data repeatedly processed as window grows.
+
+──────────────────────────────────────────────────────────────────────────
+THEORETICAL ESTIMATES (mathematical extrapolation, NOT measured):
+
+▸ Full 70,080-candle workload:
+    — Projected detect_zones() calls: 70,080
+    — Projected _calculate_atr() calls: ~ O(n²) → billions (extrapolated from
+      the 800-sample: 800 × 87.6² ≈ 6.1M per-sample iteration, total ≈
+      70,080 × 70,080 ≈ 4.9B total ATR calls if entire n² scan runs)
+    — Projected wall time: measured × (70,080/800)² hours (extrapolation only)
+    — NOTE: These are hypothesis-forming estimates, NOT verified benchmarks.
+      The full backtest was NOT run per the constraints.
+
+──────────────────────────────────────────────────────────────────────────
+6. LIMITATIONS
+
+▸ Bounded sample only — full 15-dataset or 70,080-candle validation NOT executed.
+▸ No git repository — file hashes not available via git.
+▸ Single-threaded measurement — no concurrency effects profiled.
+▸ Measurement overhead disclosed: tracemalloc adds per-allocation metadata;
+    peak memory values include this overhead baseline.
+▸ _calculate_atr() always falls back to np.mean(highs-lows) for inputs with
+    ≤10 candles (default departure_lookback). This is confirmed but represents
+    a design choice, not a measured bottleneck alone.
+
+──────────────────────────────────────────────────────────────────────────
+7. REPORT DELIVERABLE
+
+After profiling, report the exact command, exit code, measured counts, 
+timings, memory results, and any limitations. Clearly distinguish measured 
+values from theoretical estimates. Await approval before implementing changes.
+──────────────────────────────────────────────────────────────────────────

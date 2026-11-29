@@ -1,0 +1,104 @@
+{
+  "XAUUSD_H4": {
+    "median": {
+      "lows_exact_equal": true,
+      "highs_exact_equal": true,
+      "lows_max_diff": 0.0,
+      "highs_max_diff": 0.0,
+      "total_comparisons": 4370
+    },
+    "swing_points": {
+      "count_match": true,
+      "original_count": 734,
+      "optimized_count": 734,
+      "fully_equivalent": true
+    },
+    "market_structure": {
+      "direction": true,
+      "higher_highs": true,
+      "higher_lows": true,
+      "lower_highs": true,
+      "lower_lows": true,
+      "consolidation": true,
+      "consolidation_threshold": true
+    },
+    "fully_equivalent": true,
+    "benchmark": {
+      "original_avg_ms": 247.79329999970892,
+      "optimized_avg_ms": 37.88156667724252,
+      "speedup": 6.541263251093879
+    },
+    "memory": {
+      "original_peak_kb": 126.9375,
+      "optimized_peak_kb": 484.8798828125
+    }
+  },
+  "XAUUSD_H1": {
+    "median": {
+      "lows_exact_equal": true,
+      "highs_exact_equal": true,
+      "lows_max_diff": 0.0,
+      "highs_max_diff": 0.0,
+      "total_comparisons": 17510
+    },
+    "swing_points": {
+      "count_match": true,
+      "original_count": 3155,
+      "optimized_count": 3155,
+      "fully_equivalent": true
+    },
+    "market_structure": {
+      "direction": true,
+      "higher_highs": true,
+      "higher_lows": true,
+      "lower_highs": true,
+      "lower_lows": true,
+      "consolidation": true,
+      "consolidation_threshold": true
+    },
+    "fully_equivalent": true,
+    "benchmark": {
+      "original_avg_ms": 675.5087000201456,
+      "optimized_avg_ms": 135.5625000045014,
+      "speedup": 4.983005624694994
+    },
+    "memory": {
+      "original_peak_kb": 542.17578125,
+      "optimized_peak_kb": 1934.6884765625
+    }
+  },
+  "XAUUSD_M15": {
+    "median": {
+      "lows_exact_equal": true,
+      "highs_exact_equal": true,
+      "lows_max_diff": 0.0,
+      "highs_max_diff": 0.0,
+      "total_comparisons": 70070
+    },
+    "swing_points": {
+      "count_match": true,
+      "original_count": 12803,
+      "optimized_count": 12803,
+      "fully_equivalent": true
+    },
+    "market_structure": {
+      "direction": true,
+      "higher_highs": true,
+      "higher_lows": true,
+      "lower_highs": true,
+      "lower_lows": true,
+      "consolidation": true,
+      "consolidation_threshold": true
+    },
+    "fully_equivalent": true,
+    "benchmark": {
+      "original_avg_ms": 2843.6635333152176,
+      "optimized_avg_ms": 655.0173666522218,
+      "speedup": 4.34135593663587
+    },
+    "memory": {
+      "original_peak_kb": 2204.95703125,
+      "optimized_peak_kb": 7734.7666015625
+    }
+  }
+}
